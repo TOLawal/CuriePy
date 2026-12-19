@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "curiepy"
+version = "1.0.0"
+description = "Free, open-source GUI and library for Curie point depth, geothermal gradient and heat flow from magnetic data"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Taofeeq Olanrewaju Lawal"}]
+dependencies = ["numpy", "scipy", "matplotlib", "pandas", "openpyxl"]
+
+[project.optional-dependencies]
+geotiff = ["tifffile"]
+
+[project.scripts]
+curiepy-gui = "curiepy.gui:main"
+
+[tool.setuptools]
+packages = ["curiepy"]
