@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use CuriePy, please cite it as below."
+title: "CuriePy: a free Python GUI for Curie point depth and heat flow from magnetic data"
+type: software
+authors:
+  - family-names: Lawal
+    given-names: Taofeeq Olanrewaju
+    affiliation: "Department of Physics, University of Ilorin, Ilorin, Nigeria"
+    orcid: "https://orcid.org/0000-0002-8381-9294"
+    email: lawal.to@unilorin.edu.ng
+license: MIT
+repository-code: "https://github.com/TOLawal/CuriePy"
+doi: 10.5281/zenodo.25430159
+keywords:
+  - Curie point depth
+  - heat flow
+  - spectral analysis
+  - aeromagnetic data
