@@ -1,0 +1,14 @@
+{
+  "upload_type": "software",
+  "title": "CuriePy: a free Python GUI for Curie point depth and heat flow from magnetic data",
+  "creators": [
+    {
+      "name": "Lawal, Taofeeq Olanrewaju",
+      "affiliation": "Department of Physics, University of Ilorin, Ilorin, Nigeria",
+      "orcid": "0000-0002-8381-9294"
+    }
+  ],
+  "description": "CuriePy is a free, open-source Python program with a graphical interface for estimating the Curie point depth, geothermal gradient and surface heat flow from magnetic anomaly data, using the centroid and modified centroid (fractal) methods, with a MAGCPD-compatible mode, uncertainty propagation, quality flags and a full record of fitting ranges and settings.",
+  "license": "MIT",
+  "keywords": ["Curie point depth", "heat flow", "spectral analysis", "aeromagnetic data", "geothermal", "Python GUI"]
+}
