@@ -16,6 +16,31 @@ CuriePy is written entirely in Python and uses only free libraries (NumPy, SciPy
 | Thermal | Gradient (Tc − T0)/Zb; heat flow with exponentially decreasing radiogenic heat production; 1-D steady-state geotherm with uncertainty band |
 | Output | Results table (Excel/CSV, with settings sheet), PDF of all spectra plots, maps of Zt, Z0, Zb, ΔZb, gradient and heat flow, gridded maps as Surfer grids, figures as PNG/PDF/SVG |
 
+## MAGCPD-compatible mode (version 1.1)
+
+CuriePy implements the expressions of MAGCPD (Carrillo-de la Cruz et al. 2020, *Earth Sci Inform*):
+
+* Spectrum: choose **MAGCPD** on tab 1 for the mean of ln|F| per ring, with rings whose 95 % confidence interval exceeds 1 dropped.
+* Depths: ln A + ½(β−1) ln k against k gives Zt; ln(A/k) + ½(β−1) ln k gives Z0; Zb = 2Z0 − Zt (Li et al. 2013).
+  With k in **cycles/km** (MAGCPD, Oasis montaj) the depth is −slope/2π; with k in **rad/km** it is −slope.
+  CuriePy computes in rad/km and can display either unit.
+* Fractal exponent conventions: β (modified centroid, MAGCPD), α = β − 1 (de-fractal, Salem et al. 2014),
+  or the power-spectrum β of Bansal et al. (2011) and Lawal & Nwankwo (2017), also β − 1.
+* Flight altitude (km) is subtracted from Zt, Z0 and Zb, as in MAGCPD.
+* Uncertainty `magcpd`: σ/(k₂ − k₁) with σ = √(Σres²/n); ΔZb = √((2ΔZ0)² + ΔZt²).
+* Misfit R (MAGCPD Eq. 14), heat flow (Eq. 17) and geotherm (Eq. 18).
+* Reads Geosoft grids straight from Oasis montaj (compressed or uncompressed) as well as GeoTIFF and Surfer.
+
+`python validation/reproduce_magcpd.py path/to/MAGCPD` reproduces MAGCPD's published example window and synthetic test
+(Zt, Z0, Zb, uncertainties and heat flow identical to two decimals; see `validation/results/magcpd_reproduction.txt`).
+
+## Which divisor? (a common source of error)
+
+| Spectrum fitted | k in rad/km | k in cycles/km |
+|---|---|---|
+| Amplitude, ln A | depth = −slope | depth = −slope / 2π |
+| Power, ln P | depth = −slope / 2 | depth = −slope / 4π |
+
 ## Installation
 
 1. Install Python 3.9 or newer (free, from python.org). On Windows, tick "Add Python to PATH". Tkinter comes with the standard installer.
@@ -58,6 +83,7 @@ for w in cp.make_windows(g, size_km=200, step_km=100):
 ```
 python validation/run_synthetic.py     # synthetic tests  -> validation/results/
 python examples/case_study.py          # case study       -> examples/results/
+python validation/reproduce_magcpd.py MAGCPD   # comparison with MAGCPD (git clone https://github.com/juanxo90/MAGCPD)
 python -m pytest tests                 # unit tests
 ```
 
