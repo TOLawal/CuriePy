@@ -14,6 +14,7 @@ CuriePy is written entirely in Python and uses only free libraries (NumPy, SciPy
 | Depths | Centroid method (β = 1) and modified centroid method for fractal magnetisation (β > 1); interactive range picking by dragging on the graphs; automatic picking; forward modelling of the spectrum (Li et al. 2013) with RMS misfit; β scan |
 | Uncertainty | Regression standard error of each slope, or σ/(k₂−k₁) (Okubo & Matsunaga 1994); ΔZb = √((2ΔZ0)² + ΔZt²); propagated to gradient and heat flow |
 | Thermal | Gradient (Tc − T0)/Zb; heat flow with exponentially decreasing radiogenic heat production; 1-D steady-state geotherm with uncertainty band |
+| Checks | Each window is flagged if Zt ≤ 0, Z0 ≤ 0 or Zb ≤ Zt, or if a fit has R² < 0.8; flagged windows are listed after batch processing, shown in red in the table, circled on the maps and described in the exported `Flags` column |
 | Output | Results table (Excel/CSV, with settings sheet), PDF of all spectra plots, maps of Zt, Z0, Zb, ΔZb, gradient and heat flow, gridded maps as Surfer grids, figures as PNG/PDF/SVG |
 
 ## MAGCPD-compatible mode (version 1.1)

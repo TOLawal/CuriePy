@@ -1,5 +1,5 @@
 """CuriePy: free, open-source Curie point depth and heat-flow analysis of magnetic data."""
-__version__ = "1.1.1"
+__version__ = "1.1.2"
 
 from .io import Grid, read_grid, read_spectra_table, write_surfer_ascii  # noqa: F401
 from .spectral import make_windows, raas, Spectrum, Window  # noqa: F401

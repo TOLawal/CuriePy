@@ -70,3 +70,11 @@ def test_magcpd_published_example():
     r = cp.centroid_depths(s.k, s.lnA, (0.0142 * w, 0.0334 * w), (0.0380 * w, 0.0953 * w), 2.9, "magcpd", 0.305)
     assert (round(r.Zt, 2), round(r.dZt, 2), round(r.Z0, 2), round(r.dZ0, 2), round(r.Zb, 2)) == (1.57, 0.31, 11.17, 0.78, 20.77)
     assert round(float(cp.heat_flow(r.Zb, 580, 20, 2.2, 2.5, 10)), 2) == 73.80
+
+
+def test_quality_flags():
+    from curiepy.depth import quality_flags
+    assert quality_flags(1.0, 8.0, 15.0, 0.98, 0.97) == []
+    f = quality_flags(-0.2, 6.0, 12.0, 0.95, 0.7)
+    assert "Zt<=0" in f and "R2_Zt<0.8" in f
+    assert "Zb<=Zt" in quality_flags(3.0, 2.0, 1.0)

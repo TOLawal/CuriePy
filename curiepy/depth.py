@@ -200,3 +200,23 @@ def beta_scan(k, lnA, z0_range, zt_range, betas=np.arange(1.0, 4.01, 0.5), krang
             R, _ = misfit(k, lnA, r.Zt, r.Zb, b, krange)
         rows.append(dict(beta=float(b), Zt=r.Zt, Z0=r.Z0, Zb=r.Zb, dZb=r.dZb, R=R))
     return rows
+
+
+def quality_flags(Zt, Z0, Zb, R2_Z0=np.nan, R2_Zt=np.nan, r2_min=0.8):
+    """Return a list of warnings for a window whose result is non-physical or poorly fitted.
+
+    Zt <= 0 or Z0 <= 0 (depth above the observation level), Zb <= Zt (base above top), and straight-line
+    fits with R^2 below r2_min.  An empty list means no warning.
+    """
+    f = []
+    if not np.isfinite(Zt) or Zt <= 0:
+        f.append("Zt<=0")
+    if not np.isfinite(Z0) or Z0 <= 0:
+        f.append("Z0<=0")
+    if not (np.isfinite(Zb) and np.isfinite(Zt)) or Zb <= Zt:
+        f.append("Zb<=Zt")
+    if np.isfinite(R2_Z0) and R2_Z0 < r2_min:
+        f.append(f"R2_Z0<{r2_min:g}")
+    if np.isfinite(R2_Zt) and R2_Zt < r2_min:
+        f.append(f"R2_Zt<{r2_min:g}")
+    return f

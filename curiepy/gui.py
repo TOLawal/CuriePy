@@ -22,7 +22,7 @@ from matplotlib.widgets import SpanSelector
 from . import __version__
 from .io import read_grid, read_spectra_table, write_surfer_ascii, Grid
 from .spectral import make_windows, raas, raas_magcpd, Spectrum, Window
-from .depth import centroid_depths, auto_pick, fractal_correct, model_lnA, misfit, misfit_magcpd, fit_model, beta_scan
+from .depth import centroid_depths, auto_pick, fractal_correct, model_lnA, misfit, misfit_magcpd, fit_model, beta_scan, quality_flags
 from .thermal import propagate, geotherm
 
 PAD = dict(padx=3, pady=2)
@@ -218,13 +218,14 @@ class CuriePyApp(tk.Tk):
             ttk.Button(top, text=txt, command=cmd).pack(side="left", **PAD)
         pan = ttk.PanedWindow(self.t4, orient="vertical"); pan.pack(fill="both", expand=True)
         tf = ttk.Frame(pan); pan.add(tf, weight=1)
-        cols = ["Window", "x", "y", "beta", "Zt", "Z0", "Zb", "dZb", "R2_Z0", "R2_Zt", "Gradient", "HeatFlow"]
+        cols = ["Window", "x", "y", "beta", "Zt", "Z0", "Zb", "dZb", "R2_Z0", "R2_Zt", "Gradient", "HeatFlow", "Flags"]
         self.tree = ttk.Treeview(tf, columns=cols, show="headings", height=8)
         for c in cols:
             self.tree.heading(c, text=c); self.tree.column(c, width=95, anchor="center")
         sb = ttk.Scrollbar(tf, orient="vertical", command=self.tree.yview); self.tree.configure(yscroll=sb.set)
         self.tree.pack(side="left", fill="both", expand=True); sb.pack(side="right", fill="y")
         self.tree.bind("<Double-1>", self._tree_open)
+        self.tree.tag_configure("flag", foreground="#c0392b")
         mf = ttk.Frame(pan); pan.add(mf, weight=3)
         self.fig4, self.can4 = self._figure(mf, (8, 5))
 
@@ -369,6 +370,7 @@ class CuriePyApp(tk.Tk):
         R, _ = misfit_magcpd(sp.k, sp.lnA, r.Zt, r.Zb, beta, r.zt_kmax, alt) if r.Zb > r.Zt else (np.nan, 0)
         d = r.as_dict(); d.update(Altitude=alt, Beta_input=_num(self.beta, "fractal exponent"), Beta_convention=self.bconv.get(),
                                   Spectrum=self.specmode.get(), Gradient=G, dGradient=dG, HeatFlow=q, dHeatFlow=dq, Misfit_R=R)
+        d["Flags"] = "; ".join(quality_flags(r.Zt, r.Z0, r.Zb, r.R2_Z0, r.R2_Zt))
         self.picks[name] = (z0, zt)
         self.results[name] = d
         self._row(name)
@@ -378,11 +380,12 @@ class CuriePyApp(tk.Tk):
         d = self.results[name]
         x, y = self.centres.get(name, (np.nan, np.nan))
         vals = [name, f"{x:.1f}", f"{y:.1f}", f"{d['beta']:.2f}"] + [f"{d[c]:.2f}" for c in ("Zt", "Z0", "Zb", "dZb")] + \
-               [f"{d['R2_Z0']:.3f}", f"{d['R2_Zt']:.3f}", f"{d['Gradient']:.1f}", f"{d['HeatFlow']:.1f}"]
+               [f"{d['R2_Z0']:.3f}", f"{d['R2_Zt']:.3f}", f"{d['Gradient']:.1f}", f"{d['HeatFlow']:.1f}", d.get("Flags", "")]
+        tags = ("flag",) if d.get("Flags") else ()
         if self.tree.exists(name):
-            self.tree.item(name, values=vals)
+            self.tree.item(name, values=vals, tags=tags)
         else:
-            self.tree.insert("", "end", iid=name, values=vals)
+            self.tree.insert("", "end", iid=name, values=vals, tags=tags)
 
     def show_window(self):
         name = self.wcb.get()
@@ -508,6 +511,7 @@ class CuriePyApp(tk.Tk):
         if self.wcb.get():
             self.show_window()
         if not quiet:
+            self._warn_flags()
             messagebox.showinfo("Auto-pick", f"Processed {len(self.spectra) - len(bad)} windows.\n"
                                 "Please inspect each window and adjust ranges where needed." +
                                 ("\n\nFailed:\n" + "\n".join(bad) if bad else ""))
@@ -526,6 +530,16 @@ class CuriePyApp(tk.Tk):
         self.show_window()
         if bad:
             messagebox.showwarning("Some windows failed", "\n".join(bad))
+        self._warn_flags()
+
+    def _warn_flags(self):
+        flagged = [f"{n}: {d['Flags']}" for n, d in self.results.items() if d.get("Flags")]
+        if flagged:
+            messagebox.showwarning("Check these windows",
+                                   "These results are non-physical or poorly fitted. They are shown in red in the "
+                                   "results table, marked with a red circle on the maps and listed in the 'Flags' "
+                                   "column of the exported table:\n\n" + "\n".join(flagged[:40]) +
+                                   (f"\n... and {len(flagged) - 40} more" if len(flagged) > 40 else ""))
 
     def fit_one(self):
         name = self.wcb.get()
@@ -637,6 +651,12 @@ class CuriePyApp(tk.Tk):
         ax.contour(xi, yi, Z, 15, colors="k", linewidths=.3)
         self.fig4.colorbar(cs, ax=ax, label=f"{var} ({units})")
         ax.plot(df.x_km, df.y_km, "k+", ms=6)
+        if "Flags" in df:
+            fl = df[df.Flags.astype(str).str.len() > 0]
+            if len(fl):
+                ax.plot(fl.x_km, fl.y_km, "o", ms=11, mfc="none", mec="#c0392b", mew=1.5,
+                        label="Flagged window (see Flags column)")
+                ax.legend(loc="lower right", fontsize=7)
         for _, r in df.iterrows():
             ax.annotate(r.Window, (r.x_km, r.y_km), fontsize=6, xytext=(2, 2), textcoords="offset points")
         ax.set_xlabel("Easting (km)"); ax.set_ylabel("Northing (km)"); ax.set_aspect("equal")
